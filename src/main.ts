@@ -1,8 +1,9 @@
 import "./style.css";
 import { catalogue } from "./catalogue.ts";
 import { formatPrix } from "./outils.ts";
-import { ajouterAuPanier, nombreArticles, totalPanier } from "./panier.ts";
+// import { ajouterAuPanier, nombreArticles, totalPanier } from "./panier.ts";
 import type { LignePanier, Produit } from "./types.ts";
+import { ajouterAuPanier, nombreArticles, quantiteDans, totalPanier } from "./panier.ts";
 
 const zoneCatalogue = document.querySelector<HTMLDivElement>("#catalogue")!;
 const champRecherche = document.querySelector<HTMLInputElement>("#recherche")!;
@@ -18,6 +19,8 @@ let recherche = "";
 let categorie = "toutes";
 
 function creerCarte(produit: Produit): HTMLElement {
+  const reste = produit.stock - quantiteDans(panier, produit.id);
+
   const carte = document.createElement("article");
   carte.className = "carte";
 
@@ -28,16 +31,29 @@ function creerCarte(produit: Produit): HTMLElement {
   prix.className = "prix";
   prix.textContent = formatPrix(produit.prix);
 
+  const infoStock = document.createElement("p");
   const bouton = document.createElement("button");
   bouton.type = "button";
-  bouton.disabled = produit.stock === 0;
-  bouton.textContent = produit.stock === 0 ? "Épuisé" : "Ajouter au panier";
+
+  if (produit.stock === 0) {
+    infoStock.textContent = "Rupture de stock";
+    bouton.textContent = "Épuisé";
+    bouton.disabled = true;
+  } else if (reste === 0) {
+    infoStock.textContent = "Tout le stock est dans votre panier";
+    bouton.textContent = "Stock atteint";
+    bouton.disabled = true;
+  } else {
+    infoStock.textContent = reste <= 3 ? `Plus que ${reste} disponible(s)` : `En stock : ${reste}`;
+    bouton.textContent = "Ajouter au panier";
+  }
+
   bouton.addEventListener("click", () => {
     panier = ajouterAuPanier(panier, produit);
     afficherPanier();
   });
 
-  carte.append(titre, prix, bouton);
+  carte.append(titre, prix, infoStock, bouton);
   return carte;
 }
 
@@ -61,6 +77,7 @@ function afficherPanier(): void {
   const estVide = panier.length === 0;
   messageVide.hidden = !estVide;
   boutonVider.disabled = estVide;
+  afficherCatalogue();
 }
 
 function remplirCategories(): void {
