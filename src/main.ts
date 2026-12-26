@@ -10,6 +10,8 @@ const choixCategorie = document.querySelector<HTMLSelectElement>("#categorie")!;
 const listePanier = document.querySelector<HTMLUListElement>("#lignes-panier")!;
 const compteur = document.querySelector<HTMLSpanElement>("#compteur")!;
 const zoneTotal = document.querySelector<HTMLSpanElement>("#total")!;
+const messageVide = document.querySelector<HTMLParagraphElement>("#panier-vide")!;
+const boutonVider = document.querySelector<HTMLButtonElement>("#vider-panier")!;
 
 let panier: LignePanier[] = [];
 let recherche = "";
@@ -56,6 +58,9 @@ function afficherPanier(): void {
   listePanier.replaceChildren(...lignes);
   compteur.textContent = String(nombreArticles(panier));
   zoneTotal.textContent = formatPrix(totalPanier(panier));
+  const estVide = panier.length === 0;
+  messageVide.hidden = !estVide;
+  boutonVider.disabled = estVide;
 }
 
 function remplirCategories(): void {
@@ -76,6 +81,12 @@ champRecherche.addEventListener("input", () => {
 choixCategorie.addEventListener("change", () => {
   categorie = choixCategorie.value;
   afficherCatalogue();
+});
+boutonVider.addEventListener("click", () => {
+  if (confirm("Vider le panier ?")) {
+    panier = [];
+    afficherPanier();
+  }
 });
 
 remplirCategories();
