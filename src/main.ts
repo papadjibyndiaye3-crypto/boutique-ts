@@ -1,9 +1,18 @@
 import "./style.css";
 import { catalogue } from "./catalogue.ts";
 import { estTri, formatPrix, trierProduits } from "./outils.ts";
-// import { ajouterAuPanier, nombreArticles, totalPanier } from "./panier.ts";
 import type { LignePanier, Produit, Tri } from "./types.ts";
-import { ajouterAuPanier, changerQuantite, nombreArticles, quantiteDans, totalPanier, retirerDuPanier } from "./panier.ts";
+import {
+  ajouterAuPanier,
+  changerQuantite,
+  codeValide,
+  CODE_PROMO,
+  nombreArticles,
+  POURCENTAGE_REMISE,
+  quantiteDans,
+  resumeCommande,
+  retirerDuPanier,
+} from "./panier.ts";
 const zoneCatalogue = document.querySelector<HTMLDivElement>("#catalogue")!;
 const champRecherche = document.querySelector<HTMLInputElement>("#recherche")!;
 const choixCategorie = document.querySelector<HTMLSelectElement>("#categorie")!;
@@ -12,12 +21,19 @@ const compteur = document.querySelector<HTMLSpanElement>("#compteur")!;
 const zoneTotal = document.querySelector<HTMLSpanElement>("#total")!;
 const messageVide = document.querySelector<HTMLParagraphElement>("#panier-vide")!;
 const boutonVider = document.querySelector<HTMLButtonElement>("#vider-panier")!;
+const formPromo = document.querySelector<HTMLFormElement>("#form-promo")!;
+const champPromo = document.querySelector<HTMLInputElement>("#code-promo")!;
+const messagePromo = document.querySelector<HTMLParagraphElement>("#message-promo")!;
+const zoneSousTotal = document.querySelector<HTMLSpanElement>("#sous-total")!;
+const zoneRemise = document.querySelector<HTMLSpanElement>("#remise")!;
+const zoneLivraison = document.querySelector<HTMLSpanElement>("#livraison")!;
 const choixTri = document.querySelector<HTMLSelectElement>("#tri")!;
 let tri: Tri = "aucun";
 
 let panier: LignePanier[] = [];
 let recherche = "";
 let categorie = "toutes";
+let codePromo = "";
 
 function creerCarte(produit: Produit): HTMLElement {
   const reste = produit.stock - quantiteDans(panier, produit.id);
@@ -113,8 +129,11 @@ function afficherPanier(): void {
 
   listePanier.replaceChildren(...lignes);
   compteur.textContent = String(nombreArticles(panier));
-  zoneTotal.textContent = formatPrix(totalPanier(panier));
-
+  const resume = resumeCommande(panier, codePromo);
+  zoneSousTotal.textContent = formatPrix(resume.sousTotal);
+  zoneRemise.textContent = formatPrix(resume.remise);
+  zoneLivraison.textContent = resume.livraison === 0 ? "Offerte" : formatPrix(resume.livraison);
+  zoneTotal.textContent = formatPrix(resume.total);
   const estVide = panier.length === 0;
   messageVide.hidden = !estVide;
   boutonVider.disabled = estVide;
@@ -145,6 +164,17 @@ boutonVider.addEventListener("click", () => {
     panier = [];
     afficherPanier();
   }
+});
+formPromo.addEventListener("submit", (evenement) => {
+  evenement.preventDefault();
+  if (codeValide(champPromo.value)) {
+    codePromo = champPromo.value;
+    messagePromo.textContent = `Code ${CODE_PROMO} appliqué : ${POURCENTAGE_REMISE} % de remise.`;
+  } else {
+    codePromo = "";
+    messagePromo.textContent = "Code inconnu.";
+  }
+  afficherPanier();
 });
 
 remplirCategories();
