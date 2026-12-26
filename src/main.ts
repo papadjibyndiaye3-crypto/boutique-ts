@@ -1,8 +1,8 @@
 import "./style.css";
 import { catalogue } from "./catalogue.ts";
-import { formatPrix } from "./outils.ts";
+import { estTri, formatPrix, trierProduits } from "./outils.ts";
 // import { ajouterAuPanier, nombreArticles, totalPanier } from "./panier.ts";
-import type { LignePanier, Produit } from "./types.ts";
+import type { LignePanier, Produit, Tri } from "./types.ts";
 import { ajouterAuPanier, changerQuantite, nombreArticles, quantiteDans, totalPanier, retirerDuPanier } from "./panier.ts";
 const zoneCatalogue = document.querySelector<HTMLDivElement>("#catalogue")!;
 const champRecherche = document.querySelector<HTMLInputElement>("#recherche")!;
@@ -12,6 +12,8 @@ const compteur = document.querySelector<HTMLSpanElement>("#compteur")!;
 const zoneTotal = document.querySelector<HTMLSpanElement>("#total")!;
 const messageVide = document.querySelector<HTMLParagraphElement>("#panier-vide")!;
 const boutonVider = document.querySelector<HTMLButtonElement>("#vider-panier")!;
+const choixTri = document.querySelector<HTMLSelectElement>("#tri")!;
+let tri: Tri = "aucun";
 
 let panier: LignePanier[] = [];
 let recherche = "";
@@ -61,8 +63,14 @@ function afficherCatalogue(): void {
   const visibles = catalogue.filter(
     (produit) => produit.nom.toLowerCase().includes(texte) && (categorie === "toutes" || produit.categorie === categorie),
   );
-  zoneCatalogue.replaceChildren(...visibles.map(creerCarte));
+  zoneCatalogue.replaceChildren(...trierProduits(visibles, tri).map(creerCarte));
 }
+choixTri.addEventListener("change", () => {
+  if (estTri(choixTri.value)) {
+    tri = choixTri.value;
+    afficherCatalogue();
+  }
+});
 
 function afficherPanier(): void {
   const lignes = panier.map((ligne) => {

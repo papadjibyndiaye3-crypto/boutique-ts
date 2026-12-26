@@ -12,8 +12,16 @@
         <h1>Mini-boutique</h1>
         <div class="filtres">
           <input id="recherche" type="search" placeholder="Rechercher un produit" />
+
           <select id="categorie">
             <option value="toutes">Toutes les catégories</option>
+          </select>
+
+          <select id="tri">
+            <option value="aucun">Ordre du catalogue</option>
+            <option value="prix-croissant">Prix croissant</option>
+            <option value="prix-decroissant">Prix décroissant</option>
+            <option value="nom">Nom (A à Z)</option>
           </select>
         </div>
         <div id="catalogue" class="grille"></div>
