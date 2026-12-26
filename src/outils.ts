@@ -1,4 +1,4 @@
-import type { Produit, Tri } from "./types.ts";
+import type { Produit, Tri, LignePanier } from "./types.ts";
 const formateur = new Intl.NumberFormat("fr-SN", { style: "currency", currency: "XOF" });
 
 export function formatPrix(montant: number): string {
@@ -19,4 +19,41 @@ export function trierProduits(produits: Produit[], tri: Tri): Produit[] {
     case "aucun":
       return produits;
   }
+}
+export function panierVersTexte(panier: LignePanier[]): string {
+  return JSON.stringify(panier.map((ligne) => ({ id: ligne.produit.id, quantite: ligne.quantite })));
+}
+
+export function texteVersPanier(texte: string | null, catalogue: Produit[]): LignePanier[] {
+  if (texte === null) {
+    return [];
+  }
+  let donnees: unknown;
+  try {
+    donnees = JSON.parse(texte);
+  } catch {
+    return [];
+  }
+  if (!Array.isArray(donnees)) {
+    return [];
+  }
+  const panier: LignePanier[] = [];
+  for (const element of donnees as unknown[]) {
+    if (typeof element !== "object" || element === null) {
+      continue;
+    }
+    const { id, quantite } = element as Record<string, unknown>;
+    if (typeof id !== "number" || typeof quantite !== "number") {
+      continue;
+    }
+    const produit = catalogue.find((p) => p.id === id);
+    if (produit === undefined || produit.stock === 0) {
+      continue;
+    }
+    const quantiteValide = Math.min(Math.floor(quantite), produit.stock);
+    if (quantiteValide > 0) {
+      panier.push({ produit, quantite: quantiteValide });
+    }
+  }
+  return panier;
 }

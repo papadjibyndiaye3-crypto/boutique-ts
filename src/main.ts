@@ -1,6 +1,6 @@
 import "./style.css";
 import { catalogue } from "./catalogue.ts";
-import { estTri, formatPrix, trierProduits } from "./outils.ts";
+import { estTri, formatPrix, trierProduits, panierVersTexte, texteVersPanier } from "./outils.ts";
 import type { LignePanier, Produit, Tri } from "./types.ts";
 import {
   ajouterAuPanier,
@@ -30,7 +30,7 @@ const zoneLivraison = document.querySelector<HTMLSpanElement>("#livraison")!;
 const choixTri = document.querySelector<HTMLSelectElement>("#tri")!;
 let tri: Tri = "aucun";
 
-let panier: LignePanier[] = [];
+let panier: LignePanier[] = texteVersPanier(localStorage.getItem("boutique-panier"), catalogue);
 let recherche = "";
 let categorie = "toutes";
 let codePromo = "";
@@ -98,6 +98,7 @@ function afficherPanier(): void {
     moins.addEventListener("click", () => {
       panier = changerQuantite(panier, ligne.produit.id, -1);
       afficherPanier();
+      localStorage.setItem("boutique-panier", panierVersTexte(panier));
     });
 
     const quantite = document.createElement("span");
